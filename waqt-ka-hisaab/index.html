@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ur-Latn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Waqt ka Hisaab</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      font-size: 18px;
+      line-height: 1.5;
+      color: #1f2933;
+      background: #f4f6f8;
+    }
+    main {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    h1 {
+      font-size: 28px;
+      margin: 8px 0 4px;
+    }
+    h2 {
+      font-size: 22px;
+      margin: 0 0 8px;
+    }
+    .intro { margin: 0 0 16px; color: #3e4c59; }
+    .card {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+    .field { margin-bottom: 14px; }
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    input[type="number"] {
+      width: 100%;
+      min-height: 52px;
+      padding: 12px 14px;
+      font-size: 20px;
+      border: 2px solid #9aa5b1;
+      border-radius: 10px;
+      background: #ffffff;
+      color: #1f2933;
+    }
+    button {
+      display: block;
+      width: 100%;
+      min-height: 54px;
+      padding: 12px 16px;
+      margin-top: 10px;
+      font-size: 19px;
+      font-weight: 600;
+      border-radius: 12px;
+      border: 2px solid #1f5f8b;
+      background: #1f5f8b;
+      color: #ffffff;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: #ffffff;
+      color: #1f5f8b;
+    }
+    button.danger {
+      background: #ffffff;
+      color: #9b2c2c;
+      border-color: #9b2c2c;
+    }
+    input:focus-visible,
+    button:focus-visible {
+      outline: 3px solid #f6ad55;
+      outline-offset: 2px;
+    }
+    .status {
+      min-height: 1.5em;
+      margin: 12px 0 0;
+      font-weight: 600;
+    }
+    .status.error { color: #9b2c2c; }
+    .status.ok { color: #276749; }
+    .total { font-weight: 600; margin: 0 0 12px; }
+    .bars {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .row { margin-bottom: 14px; }
+    .row-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 16px;
+      margin-bottom: 4px;
+    }
+    .track {
+      width: 100%;
+      height: 22px;
+      background: #e4e7eb;
+      border-radius: 11px;
+      overflow: hidden;
+    }
+    .bar {
+      height: 100%;
+      min-width: 0;
+      border-radius: 11px;
+    }
+    .reflection {
+      margin: 0;
+      padding: 14px;
+      border-left: 5px solid #1f5f8b;
+      background: #edf4fa;
+      border-radius: 8px;
+      font-size: 18px;
+    }
+    .note {
+      font-size: 15px;
+      color: #52606d;
+      margin: 16px 0 0;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Waqt ka Hisaab</h1>
+    <p class="intro">Aaj ka din kahan guzra? Har cheez ke aage ghante likhein. Pure din ka hisaab ek jagah dekhein.</p>
+
+    <section class="card" aria-labelledby="entry-title">
+      <h2 id="entry-title">Aaj ke ghante</h2>
+      <p class="note">Tareekh: <span id="today"></span></p>
+
+      <form id="hisaab-form" novalidate>
+        <div class="field">
+          <label for="f-phone">Phone aur scroll (ghante)</label>
+          <input id="f-phone" type="number" inputmode="decimal" min="0" max="24" step="0.25" placeholder="0">
+        </div>
+        <div class="field">
+          <label for="f-work">Kaam ya parhai (ghante)</label>
+          <input id="f-work" type="number" inputmode="decimal" min="0" max="24" step="0.25" placeholder="0">
+        </div>
+        <div class="field">
+          <label for="f-family">Ghar aur family (ghante)</label>
+          <input id="f-family" type="number" inputmode="decimal" min="0" max="24" step="0.25" placeholder="0">
+        </div>
+        <div class="field">
+          <label for="f-prayer">Namaz aur ibadat (ghante)</label>
+          <input id="f-prayer" type="number" inputmode="decimal" min="0" max="24" step="0.25" placeholder="0">
+        </div>
+        <div class="field">
+          <label for="f-sleep">Neend (ghante)</label>
+          <input id="f-sleep" type="number" inputmode="decimal" min="0" max="24" step="0.25" placeholder="0">
+        </div>
+        <div class="field">
+          <label for="f-other">Dusra kaam (ghante)</label>
+          <input id="f-other" type="number" inputmode="decimal" min="0" max="24" step="0.25" placeholder="0">
+        </div>
+
+        <button type="submit" id="show-btn">Hisaab dekhein</button>
+        <button type="button" id="save-btn" class="secondary">Aaj ka hisaab save karein</button>
+        <button type="button" id="clear-btn" class="danger">Aaj ka saved hisaab mitayein</button>
+      </form>
+
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="result" class="card hidden" aria-labelledby="result-title">
+      <h2 id="result-title">Aaj ka tawazun</h2>
+      <p id="total" class="total"></p>
+      <ul id="bars" class="bars"></ul>
+      <h2>Ek baat</h2>
+      <p id="reflection" class="reflection"></p>
+    </section>
+
+    <p class="note">Yeh hisaab sirf is phone ke browser mein save hota hai. Kahin bheja nahi jata.</p>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var KEY = 'waqtKaHisaab';
+      var MAX_TOTAL = 24;
+      var FIELDS = [
+        { id: 'phone', label: 'Phone aur scroll', color: '#c53030' },
+        { id: 'work', label: 'Kaam ya parhai', color: '#2b6cb0' },
+        { id: 'family', label: 'Ghar aur family', color: '#2f855a' },
+        { id: 'prayer', label: 'Namaz aur ibadat', color: '#6b46c1' },
+        { id: 'sleep', label: 'Neend', color: '#2d3748' },
+        { id: 'other', label: 'Dusra kaam', color: '#b7791f' }
+      ];
+
+      var form = document.getElementById('hisaab-form');
+      var statusEl = document.getElementById('status');
+      var resultEl = document.getElementById('result');
+      var totalEl = document.getElementById('total');
+      var barsEl = document.getElementById('bars');
+      var reflEl = document.getElementById('reflection');
+      var dateEl = document.getElementById('today');
+      var saveBtn = document.getElementById('save-btn');
+      var clearBtn = document.getElementById('clear-btn');
+
+      function pad(n) {
+        return (n < 10 ? '0' : '') + n;
+      }
+
+      function todayKey() {
+        var d = new Date();
+        return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+      }
+
+      function fmt(n) {
+        return String(Math.round(n * 100) / 100);
+      }
+
+      function showStatus(msg, isError) {
+        statusEl.textContent = msg;
+        statusEl.className = 'status ' + (isError ? 'error' : 'ok');
+      }
+
+      function readStore() {
+        try {
+          var raw = window.localStorage.getItem(KEY);
+          var data = raw ? JSON.parse(raw) : {};
+          return (data && typeof data === 'object') ? data : {};
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function writeStore(data) {
+        window.localStorage.setItem(KEY, JSON.stringify(data));
+      }
+
+      function readValues() {
+        var values = {};
+        var total = 0;
+        for (var i = 0; i < FIELDS.length; i++) {
+          var el = document.getElementById('f-' + FIELDS[i].id);
+          var raw = String(el.value).trim();
+          var n = raw === '' ? 0 : Number(raw);
+          if (!isFinite(n) || n < 0) {
+            return { error: FIELDS[i].label + ' ke liye sahi number likhein.' };
+          }
+          values[FIELDS[i].id] = n;
+          total += n;
+        }
+        if (total > MAX_TOTAL) {
+          return { error: 'Total ' + MAX_TOTAL + ' ghante se zyada nahi ho sakta. Numbers check karein.' };
+        }
+        return { values: values, total: total };
+      }
+
+      function reflection(v, total) {
+        var phoneShare = total > 0 ? v.phone / total : 0;
+        if (v.phone >= 4 || (phoneShare >= 0.4 && total >= 2)) {
+          return 'Phone aur scroll par aaj kafi waqt gaya. Kal ek ghanta kam scroll karke dekhein.';
+        }
+        if (v.sleep > 0 && v.sleep < 6) {
+          return 'Neend thodi kam lagti hai. Aaj jaldi aaram ka iradah rakhein.';
+        }
+        if (v.work < 1) {
+          return 'Kaam ya parhai ke liye aaj kam waqt tha. Kal ek chhota waqt is ke liye rakhein.';
+        }
+        if (v.family >= 1) {
+          return 'Ghar aur family ke liye waqt rakha. Yeh achhi baat hai.';
+        }
+        return 'Aaj ka tawazun theek lagta hai. Isi tarah apna hisaab rakhte rahein.';
+      }
+
+      function render(values, total) {
+        totalEl.textContent = 'Kul waqt: ' + fmt(total) + ' ghante';
+        barsEl.innerHTML = '';
+        for (var i = 0; i < FIELDS.length; i++) {
+          var f = FIELDS[i];
+          var h = values[f.id];
+          var pct = total > 0 ? Math.round((h / total) * 100) : 0;
+
+          var li = document.createElement('li');
+          li.className = 'row';
+
+          var head = document.createElement('div');
+          head.className = 'row-head';
+          var name = document.createElement('span');
+          name.textContent = f.label;
+          var val = document.createElement('span');
+          val.textContent = fmt(h) + ' ghante (' + pct + '%)';
+          head.appendChild(name);
+          head.appendChild(val);
+
+          var track = document.createElement('div');
+          track.className = 'track';
+          var bar = document.createElement('div');
+          bar.className = 'bar';
+          bar.setAttribute('aria-hidden', 'true');
+          bar.style.width = pct + '%';
+          bar.style.background = f.color;
+          track.appendChild(bar);
+
+          li.appendChild(head);
+          li.appendChild(track);
+          barsEl.appendChild(li);
+        }
+        reflEl.textContent = reflection(values, total);
+        resultEl.classList.remove('hidden');
+      }
+
+      function hideResult() {
+        resultEl.classList.add('hidden');
+      }
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var r = readValues();
+        if (r.error) {
+          showStatus(r.error, true);
+          hideResult();
+          return;
+        }
+        if (r.total <= 0) {
+          showStatus('Pehle kam se kam ek ghanta likhein.', true);
+          hideResult();
+          return;
+        }
+        showStatus('', false);
+        render(r.values, r.total);
+      });
+
+      saveBtn.addEventListener('click', function () {
+        var r = readValues();
+        if (r.error) {
+          showStatus(r.error, true);
+          return;
+        }
+        if (r.total <= 0) {
+          showStatus('Pehle kam se kam ek ghanta likhein.', true);
+          return;
+        }
+        var entry = {};
+        for (var i = 0; i < FIELDS.length; i++) {
+          entry[FIELDS[i].id] = r.values[FIELDS[i].id];
+        }
+        var data = readStore();
+        data[todayKey()] = entry;
+        try {
+          writeStore(data);
+        } catch (err) {
+          showStatus('Save nahi ho saka. Browser ki storage check karein.', true);
+          return;
+        }
+        render(r.values, r.total);
+        showStatus('Aaj ka hisaab save ho gaya.', false);
+      });
+
+      clearBtn.addEventListener('click', function () {
+        if (!window.confirm('Aaj ka saved hisaab mitana hai?')) {
+          return;
+        }
+        var data = readStore();
+        delete data[todayKey()];
+        try {
+          writeStore(data);
+        } catch (err) {
+          // storage not available; the form is still cleared below
+        }
+        for (var i = 0; i < FIELDS.length; i++) {
+          document.getElementById('f-' + FIELDS[i].id).value = '';
+        }
+        hideResult();
+        showStatus('Aaj ka saved hisaab mita diya gaya.', false);
+      });
+
+      function init() {
+        dateEl.textContent = todayKey();
+        var entry = readStore()[todayKey()];
+        if (!entry) {
+          return;
+        }
+        var values = {};
+        var total = 0;
+        for (var i = 0; i < FIELDS.length; i++) {
+          var n = Number(entry[FIELDS[i].id]);
+          if (!isFinite(n) || n < 0) {
+            n = 0;
+          }
+          document.getElementById('f-' + FIELDS[i].id).value = n > 0 ? String(n) : '';
+          values[FIELDS[i].id] = n;
+          total += n;
+        }
+        if (total > 0) {
+          render(values, total);
+        }
+        showStatus('Aaj ka hisaab pehle se save hai. Badal kar dobara save kar sakte hain.', false);
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
