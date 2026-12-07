@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="ur-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Har Din Ek Neki</title>
+<style>
+  :root {
+    --green: #1b7f5b;
+    --green-dark: #0f5a3f;
+    --bg: #f6f4ef;
+    --card: #ffffff;
+    --text: #1d1d1b;
+    --muted: #5c5a55;
+    --line: #8a877f;
+    --miss: #e6e2d9;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 18px;
+    line-height: 1.5;
+  }
+  main {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 16px 14px 32px;
+  }
+  header h1 {
+    font-size: 1.9rem;
+    margin: 8px 0 4px;
+    color: var(--green-dark);
+  }
+  .sub { margin: 0 0 16px; color: var(--muted); }
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 18px 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  }
+  h2 { font-size: 1.25rem; margin: 0 0 10px; }
+  .hint { color: var(--muted); font-size: 1rem; margin: 8px 0; }
+  label.lbl { display: block; font-weight: 600; margin-bottom: 8px; }
+  input[type="text"] {
+    width: 100%;
+    min-height: 56px;
+    padding: 12px 14px;
+    font-size: 1.1rem;
+    font-family: inherit;
+    color: var(--text);
+    background: #fff;
+    border: 2px solid var(--line);
+    border-radius: 12px;
+  }
+  textarea {
+    width: 100%;
+    min-height: 160px;
+    padding: 12px;
+    font-size: 1rem;
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    border: 2px solid var(--line);
+    border-radius: 12px;
+    background: #fbfaf7;
+    color: var(--text);
+  }
+  .chips {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin: 12px 0 14px;
+  }
+  .btn {
+    display: block;
+    width: 100%;
+    min-height: 56px;
+    padding: 12px 16px;
+    font-size: 1.1rem;
+    font-family: inherit;
+    font-weight: 600;
+    border-radius: 12px;
+    border: 2px solid var(--green);
+    background: #fff;
+    color: var(--green-dark);
+    cursor: pointer;
+    margin-top: 10px;
+  }
+  .btn.primary { background: var(--green); color: #fff; }
+  .btn.chip { font-weight: 500; font-size: 1rem; margin-top: 0; text-align: left; }
+  .btn:active { transform: scale(0.99); }
+  .check-big {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 64px;
+    padding: 12px 16px;
+    margin: 12px 0 4px;
+    border: 2px solid var(--green);
+    border-radius: 12px;
+    font-size: 1.15rem;
+    font-weight: 600;
+    cursor: pointer;
+    background: #f1faf6;
+  }
+  .check-big input {
+    width: 30px;
+    height: 30px;
+    flex: 0 0 auto;
+    accent-color: var(--green);
+    cursor: pointer;
+  }
+  .deed-text {
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin: 4px 0 6px;
+    overflow-wrap: anywhere;
+  }
+  .big-num { font-size: 2.6rem; font-weight: 700; color: var(--green-dark); margin: 4px 0; line-height: 1.1; }
+  .cal {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+  }
+  .day {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: var(--miss);
+    color: #5a5650;
+    font-size: 1rem;
+    font-weight: 600;
+    border: 2px solid transparent;
+  }
+  .day.done { background: var(--green); color: #fff; }
+  .day.today { border: 3px solid #b45309; }
+  .legend {
+    list-style: none;
+    padding: 0;
+    margin: 12px 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .sw { width: 18px; height: 18px; border-radius: 5px; display: inline-block; }
+  .sw.done { background: var(--green); }
+  .sw.miss { background: var(--miss); }
+  .sw.today { border: 3px solid #b45309; background: #fff; width: 16px; height: 16px; }
+  .status { min-height: 1.5em; color: var(--green-dark); font-weight: 600; margin: 8px 0 0; }
+  footer { color: var(--muted); font-size: 0.95rem; margin-top: 18px; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible, label:focus-within {
+    outline: 3px solid #0b3b2a;
+    outline-offset: 2px;
+  }
+  @media (min-width: 560px) {
+    .chips { grid-template-columns: 1fr 1fr; }
+    body { font-size: 19px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Har Din Ek Neki</h1>
+    <p class="sub">Roz ek chhoti si neki karein, aur din ke aakhir mein yahan tick karein.</p>
+  </header>
+
+  <section class="card" aria-labelledby="todayTitle">
+    <h2 id="todayTitle">Aaj ki neki</h2>
+
+    <div id="setupView">
+      <label class="lbl" for="deedInput">Aaj kya neki karni hai? Likhein ya neeche se chunein.</label>
+      <input type="text" id="deedInput" maxlength="120" placeholder="Jaise: Ammi ko phone karna" autocomplete="off">
+      <p class="hint">Chhoti baat bhi theek hai.</p>
+      <div class="chips" role="group" aria-label="Kuch tayyar khayal">
+        <button type="button" class="btn chip" data-idea="Kisi ko phone karein">Kisi ko phone karein</button>
+        <button type="button" class="btn chip" data-idea="Sadqa dein, jitna bhi ho sake">Sadqa dein, jitna bhi ho sake</button>
+        <button type="button" class="btn chip" data-idea="Kisi ki madad karein">Kisi ki madad karein</button>
+        <button type="button" class="btn chip" data-idea="Kisi ko accha lafz kahein">Kisi ko accha lafz kahein</button>
+      </div>
+      <button type="button" id="saveBtn" class="btn primary">Neki save karein</button>
+      <button type="button" id="cancelBtn" class="btn" hidden>Wapas jayein</button>
+      <p id="saveMsg" class="status" role="status" aria-live="polite"></p>
+    </div>
+
+    <div id="doneView" hidden>
+      <p class="lbl">Aaj ki neki:</p>
+      <p class="deed-text" id="deedShow"></p>
+      <label class="check-big">
+        <input type="checkbox" id="doneBox">
+        <span>Aaj ho gayi. Tick karein.</span>
+      </label>
+      <p class="hint" id="doneNote"></p>
+      <button type="button" id="editBtn" class="btn">Neki badlein</button>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="streakTitle">
+    <h2 id="streakTitle">Silsila</h2>
+    <p class="big-num"><span id="streakNum">0</span> din</p>
+    <p class="hint" id="streakMsg"></p>
+    <p>Sab se lamba silsila: <strong id="bestNum">0</strong> din</p>
+  </section>
+
+  <section class="card" aria-labelledby="calTitle">
+    <h2 id="calTitle">Pichle 30 din</h2>
+    <div class="cal" id="calendar" role="list" aria-label="Pichle 30 din"></div>
+    <ul class="legend">
+      <li><span class="sw done"></span>Ho gayi</li>
+      <li><span class="sw miss"></span>Nahi hui</li>
+      <li><span class="sw today"></span>Aaj</li>
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="exportTitle">
+    <h2 id="exportTitle">Copy karein</h2>
+    <p class="hint">Pichle 30 din ka hisaab text mein copy ho jayega. WhatsApp ya notes mein paste kar sakte hain.</p>
+    <button type="button" id="exportBtn" class="btn primary">Pichle 30 din copy karein</button>
+    <p id="exportMsg" class="status" role="status" aria-live="polite"></p>
+    <label class="lbl" for="exportBox">Text yahan dikhega</label>
+    <textarea id="exportBox" readonly></textarea>
+  </section>
+
+  <footer>
+    <p>Sab kuch sirf is browser mein save hota hai. Kahin aur nahi bheja jata. Browser ka data saaf karne se yeh khatam ho sakta hai.</p>
+  </footer>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'har-din-ek-neki-v1';
+  var editing = false;
+
+  var deedInput = document.getElementById('deedInput');
+  var setupView = document.getElementById('setupView');
+  var doneView = document.getElementById('doneView');
+  var deedShow = document.getElementById('deedShow');
+  var doneBox = document.getElementById('doneBox');
+  var doneNote = document.getElementById('doneNote');
+  var editBtn = document.getElementById('editBtn');
+  var saveBtn = document.getElementById('saveBtn');
+  var cancelBtn = document.getElementById('cancelBtn');
+  var saveMsg = document.getElementById('saveMsg');
+  var streakNum = document.getElementById('streakNum');
+  var streakMsg = document.getElementById('streakMsg');
+  var bestNum = document.getElementById('bestNum');
+  var calendar = document.getElementById('calendar');
+  var exportBtn = document.getElementById('exportBtn');
+  var exportMsg = document.getElementById('exportMsg');
+  var exportBox = document.getElementById('exportBox');
+
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+  function keyOf(d) {
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+
+  function todayKey() { return keyOf(new Date()); }
+
+  function addDays(key, n) {
+    var p = key.split('-');
+    var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]) + n, 12, 0, 0);
+    return keyOf(d);
+  }
+
+  function displayDate(key) {
+    var p = key.split('-');
+    return p[2] + '-' + p[1] + '-' + p[0];
+  }
+
+  function loadState() {
+    try {
+      var raw = window.localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object' && parsed.deeds && typeof parsed.deeds === 'object') {
+          return parsed;
+        }
+      }
+    } catch (e) { /* ignore, start fresh */ }
+    return { deeds: {} };
+  }
+
+  var state = loadState();
+
+  function saveState() {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function entry(key) { return state.deeds[key] || null; }
+
+  function isDone(key) {
+    var e = entry(key);
+    return !!(e && e.done);
+  }
+
+  function streakCount() {
+    var k = todayKey();
+    if (!isDone(k)) { k = addDays(k, -1); }
+    var n = 0;
+    while (isDone(k)) {
+      n++;
+      k = addDays(k, -1);
+    }
+    return n;
+  }
+
+  function bestStreak() {
+    var keys = Object.keys(state.deeds).filter(isDone).sort();
+    var set = {};
+    keys.forEach(function (k) { set[k] = true; });
+    var best = 0;
+    keys.forEach(function (k) {
+      if (set[addDays(k, -1)]) { return; }
+      var n = 0;
+      var c = k;
+      while (set[c]) {
+        n++;
+        c = addDays(c, 1);
+      }
+      if (n > best) { best = n; }
+    });
+    return best;
+  }
+
+  function renderToday() {
+    var t = todayKey();
+    var e = entry(t);
+    var hasDeed = !!(e && e.text);
+    var showSetup = !hasDeed || editing;
+
+    setupView.hidden = !showSetup;
+    doneView.hidden = showSetup;
+    cancelBtn.hidden = !(editing && hasDeed);
+
+    if (!showSetup) {
+      deedShow.textContent = e.text;
+      doneBox.checked = !!e.done;
+      doneNote.textContent = e.done
+        ? 'Shabash. Aaj ki neki ho gayi.'
+        : 'Din khatam hone se pehle tick karein.';
+      editBtn.hidden = !!e.done;
+    }
+  }
+
+  function renderStreak() {
+    var s = streakCount();
+    var t = todayKey();
+    streakNum.textContent = String(s);
+    bestNum.textContent = String(bestStreak());
+
+    var msg;
+    if (s === 0) {
+      msg = Object.keys(state.deeds).length
+        ? 'Koi baat nahi. Aaj phir shuru karein.'
+        : 'Aaj se shuru karein. Ek chhoti neki bhi kafi hai.';
+    } else if (!isDone(t)) {
+      msg = 'Silsila qaim hai. Aaj ki neki abhi tick nahi hui.';
+    } else {
+      msg = 'Bahut acha. Aise hi jari rakhein.';
+    }
+    streakMsg.textContent = msg;
+  }
+
+  function renderCalendar() {
+    var t = todayKey();
+    calendar.textContent = '';
+    for (var i = 29; i >= 0; i--) {
+      var k = addDays(t, -i);
+      var done = isDone(k);
+      var cell = document.createElement('div');
+      cell.className = 'day';
+      cell.setAttribute('role', 'listitem');
+      if (done) { cell.classList.add('done'); }
+      if (k === t) { cell.classList.add('today'); }
+      var status = done ? 'ho gayi' : (k === t ? 'abhi baki hai' : 'nahi hui');
+      cell.setAttribute('aria-label', displayDate(k) + ': ' + status);
+      cell.textContent = k.slice(8);
+      calendar.appendChild(cell);
+    }
+  }
+
+  function render() {
+    renderToday();
+    renderStreak();
+    renderCalendar();
+  }
+
+  function buildExport() {
+    var t = todayKey();
+    var lines = ['Har Din Ek Neki - pichle 30 din', ''];
+    var doneCount = 0;
+    for (var i = 29; i >= 0; i--) {
+      var k = addDays(t, -i);
+      var e = entry(k);
+      var status;
+      if (isDone(k)) {
+        status = 'Ho gayi';
+        doneCount++;
+      } else if (k === t) {
+        status = 'Abhi baki hai';
+      } else {
+        status = 'Nahi hui';
+      }
+      var line = displayDate(k) + ': ' + status;
+      if (e && e.text) { line += ' - ' + e.text; }
+      lines.push(line);
+    }
+    lines.push('');
+    lines.push('Pichle 30 din mein ' + doneCount + ' din neki ho gayi.');
+    lines.push('Maujooda silsila: ' + streakCount() + ' din.');
+    lines.push('Sab se lamba silsila: ' + bestStreak() + ' din.');
+    return lines.join('\n');
+  }
+
+  function fallbackCopy() {
+    exportBox.focus();
+    exportBox.select();
+    try {
+      return document.execCommand('copy');
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }, function () {
+        return fallbackCopy();
+      });
+    }
+    return Promise.resolve(fallbackCopy());
+  }
+
+  saveBtn.addEventListener('click', function () {
+    var text = deedInput.value.trim();
+    if (!text) {
+      saveMsg.textContent = 'Pehle neki likhein.';
+      deedInput.focus();
+      return;
+    }
+    var t = todayKey();
+    var prev = entry(t);
+    state.deeds[t] = { text: text, done: prev ? !!prev.done : false };
+    if (!saveState()) {
+      saveMsg.textContent = 'Save nahi ho saki. Browser ki settings check karein.';
+      return;
+    }
+    editing = false;
+    saveMsg.textContent = 'Save ho gayi.';
+    deedInput.value = '';
+    render();
+  });
+
+  cancelBtn.addEventListener('click', function () {
+    editing = false;
+    saveMsg.textContent = '';
+    render();
+  });
+
+  var chips = document.querySelectorAll('[data-idea]');
+  Array.prototype.forEach.call(chips, function (btn) {
+    btn.addEventListener('click', function () {
+      deedInput.value = btn.getAttribute('data-idea');
+      saveMsg.textContent = '';
+      deedInput.focus();
+    });
+  });
+
+  editBtn.addEventListener('click', function () {
+    var e = entry(todayKey());
+    editing = true;
+    deedInput.value = e ? e.text : '';
+    saveMsg.textContent = '';
+    render();
+    deedInput.focus();
+  });
+
+  doneBox.addEventListener('change', function () {
+    var t = todayKey();
+    var e = entry(t);
+    if (!e) { return; }
+    e.done = doneBox.checked;
+    if (!saveState()) {
+      doneNote.textContent = 'Save nahi ho saki. Browser ki settings check karein.';
+    }
+    render();
+  });
+
+  exportBtn.addEventListener('click', function () {
+    var text = buildExport();
+    exportBox.value = text;
+    exportMsg.textContent = '';
+    copyText(text).then(function (ok) {
+      exportMsg.textContent = ok
+        ? 'Copy ho gaya. Ab paste karein.'
+        : 'Copy nahi hua. Neeche wala text select karke khud copy karein.';
+    });
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
