@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Premium template | Blush Ivory | Split</title>
+<!-- Placeholder: edit the text inside data-slot="title" (or add ?title=Your+Title to the URL). Self-contained: no external files. -->
+<style>
+:root{--bg:#f3e4df;--bg2:#e8d0c8;--ink:#3b2a27;--acc:#a8675c;--mut:#7d5f58;--font:'Avenir Next', Avenir, 'Segoe UI', sans-serif;--w:1280px;--h:720px}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0a0a0a}
+body{display:flex;align-items:center;justify-content:center;min-height:100vh;overflow:hidden}
+.stage{position:relative;width:var(--w);height:var(--h);overflow:hidden;container-type:size;background:var(--bg);color:var(--ink);font-family:var(--font);flex:none}
+.a{position:absolute}
+.fill{position:absolute;inset:0}
+.bgfx{background:radial-gradient(ellipse at 18% 12%,color-mix(in srgb,var(--acc) 22%,transparent),transparent 58%),linear-gradient(135deg,var(--bg2) 0%,var(--bg) 66%)}
+.eyebrow{font-size:1.6cqw;letter-spacing:.34em;text-transform:uppercase;color:var(--acc);font-weight:600}
+.title{font-weight:700;line-height:.95;letter-spacing:-.012em;text-transform:uppercase;color:var(--ink)}
+.sub{font-size:2.1cqw;color:var(--mut);letter-spacing:.06em;line-height:1.35}
+.rule{height:1px;background:var(--acc)}
+.medal{font-size:6cqw;letter-spacing:.1em;color:var(--acc);font-weight:400}
+.stage::before{content:'';position:absolute;inset:0;background-image:radial-gradient(color-mix(in srgb,var(--ink) 16%,transparent) 1px,transparent 1.3px);background-size:.7cqw .7cqw;opacity:.3;pointer-events:none;z-index:3}</style>
+</head>
+<body>
+<main class="stage" id="stage" data-palette="Blush Ivory" data-size="16x9">
+
+<div class="fill bgfx"></div>
+<div class="a" style="left:0;top:0;width:46cqw;height:100cqh;background:var(--bg2)"></div>
+<div class="a" style="left:46cqw;top:0;width:.15cqw;height:100cqh;background:var(--acc)"></div>
+<div class="a" style="left:6cqw;top:14cqh;width:36cqw;height:72cqh;display:flex;flex-direction:column;justify-content:center;gap:2.6cqh">
+  <div class="eyebrow">Signature Series</div>
+  <h1 class="title" data-slot="title" style="font-size:7.4cqw">YOUR TITLE HERE</h1>
+  <div class="rule" style="width:10cqw"></div>
+  <p class="sub" data-slot="subtitle">One short line goes here</p>
+</div>
+<div class="a" style="left:54cqw;top:14cqh;width:38cqw;height:72cqh;border:1px solid var(--acc);display:flex;align-items:center;justify-content:center"><div class="medal" style="font-size:12cqw">01</div></div>
+</main>
+<script>(function(){var t=new URLSearchParams(location.search).get('title');if(t){document.querySelectorAll('[data-slot=title]').forEach(function(e){e.textContent=t;});}})();</script>
+</body>
+</html>

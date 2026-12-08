@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Premium template | Amethyst Noir | Circle</title>
+<!-- Placeholder: edit the text inside data-slot="title" (or add ?title=Your+Title to the URL). Self-contained: no external files. -->
+<style>
+:root{--bg:#120a1c;--bg2:#22133a;--ink:#efe8f7;--acc:#b99ae0;--mut:#9f8fb5;--font:Georgia, 'Times New Roman', serif;--w:1280px;--h:720px}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0a0a0a}
+body{display:flex;align-items:center;justify-content:center;min-height:100vh;overflow:hidden}
+.stage{position:relative;width:var(--w);height:var(--h);overflow:hidden;container-type:size;background:var(--bg);color:var(--ink);font-family:var(--font);flex:none}
+.a{position:absolute}
+.fill{position:absolute;inset:0}
+.bgfx{background:radial-gradient(ellipse at 18% 12%,color-mix(in srgb,var(--acc) 22%,transparent),transparent 58%),linear-gradient(135deg,var(--bg2) 0%,var(--bg) 66%)}
+.eyebrow{font-size:1.6cqw;letter-spacing:.34em;text-transform:uppercase;color:var(--acc);font-weight:600}
+.title{font-weight:700;line-height:.95;letter-spacing:-.012em;text-transform:uppercase;color:var(--ink)}
+.sub{font-size:2.1cqw;color:var(--mut);letter-spacing:.06em;line-height:1.35}
+.rule{height:1px;background:var(--acc)}
+.medal{font-size:6cqw;letter-spacing:.1em;color:var(--acc);font-weight:400}
+.stage::after{content:'';position:absolute;inset:2.2cqw;border:1px solid color-mix(in srgb,var(--acc) 55%,transparent);pointer-events:none;z-index:4}</style>
+</head>
+<body>
+<main class="stage" id="stage" data-palette="Amethyst Noir" data-size="16x9">
+
+<div class="fill bgfx"></div>
+<div class="a" style="left:9cqw;top:50%;width:40cqh;height:40cqh;transform:translateY(-50%);border-radius:50%;border:1px solid var(--acc);background:radial-gradient(circle at 35% 30%,var(--bg2),var(--bg) 72%)">
+  <div class="a" style="inset:2.4cqh;border-radius:50%;border:1px dashed color-mix(in srgb,var(--acc) 60%,transparent)"></div>
+  <div class="a" style="inset:0;display:flex;align-items:center;justify-content:center"><div class="medal" style="font-size:7cqw">01</div></div>
+</div>
+<div class="a" style="left:48cqw;top:0;bottom:0;width:44cqw;display:flex;flex-direction:column;justify-content:center">
+  <div class="eyebrow">Private Edition</div>
+  <h1 class="title" data-slot="title" style="font-size:7.4cqw;margin:2.5cqh 0">YOUR TITLE HERE</h1>
+  <p class="sub" data-slot="subtitle">One short line goes here</p>
+</div>
+</main>
+<script>(function(){var t=new URLSearchParams(location.search).get('title');if(t){document.querySelectorAll('[data-slot=title]').forEach(function(e){e.textContent=t;});}})();</script>
+</body>
+</html>

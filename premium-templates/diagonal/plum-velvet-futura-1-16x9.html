@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Premium template | Plum Velvet | Diagonal</title>
+<!-- Placeholder: edit the text inside data-slot="title" (or add ?title=Your+Title to the URL). Self-contained: no external files. -->
+<style>
+:root{--bg:#241021;--bg2:#3a1934;--ink:#f6ecf2;--acc:#e0b458;--mut:#c7a7bc;--font:Futura, 'Century Gothic', 'Avenir Next', sans-serif;--w:1280px;--h:720px}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0a0a0a}
+body{display:flex;align-items:center;justify-content:center;min-height:100vh;overflow:hidden}
+.stage{position:relative;width:var(--w);height:var(--h);overflow:hidden;container-type:size;background:var(--bg);color:var(--ink);font-family:var(--font);flex:none}
+.a{position:absolute}
+.fill{position:absolute;inset:0}
+.bgfx{background:radial-gradient(ellipse at 18% 12%,color-mix(in srgb,var(--acc) 22%,transparent),transparent 58%),linear-gradient(135deg,var(--bg2) 0%,var(--bg) 66%)}
+.eyebrow{font-size:1.6cqw;letter-spacing:.34em;text-transform:uppercase;color:var(--acc);font-weight:600}
+.title{font-weight:700;line-height:.95;letter-spacing:-.012em;text-transform:uppercase;color:var(--ink)}
+.sub{font-size:2.1cqw;color:var(--mut);letter-spacing:.06em;line-height:1.35}
+.rule{height:1px;background:var(--acc)}
+.medal{font-size:6cqw;letter-spacing:.1em;color:var(--acc);font-weight:400}
+</style>
+</head>
+<body>
+<main class="stage" id="stage" data-palette="Plum Velvet" data-size="16x9">
+
+<div class="fill bgfx"></div>
+<div class="a" style="left:-12cqw;top:52cqh;width:150cqw;height:30cqh;background:var(--acc);transform:rotate(-9deg);transform-origin:left center"></div>
+<div class="a" style="left:7cqw;top:12cqh;width:70cqw">
+  <div class="eyebrow">Premium Edition</div>
+  <h1 class="title" data-slot="title" style="font-size:8.2cqw;margin-top:2.5cqh">YOUR TITLE HERE</h1>
+</div>
+<div class="a" style="left:7cqw;top:60cqh;width:60cqw">
+  <p class="sub" data-slot="subtitle" style="color:var(--bg);font-weight:600">One short line goes here</p>
+</div>
+</main>
+<script>(function(){var t=new URLSearchParams(location.search).get('title');if(t){document.querySelectorAll('[data-slot=title]').forEach(function(e){e.textContent=t;});}})();</script>
+</body>
+</html>
