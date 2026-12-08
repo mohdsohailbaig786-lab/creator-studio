@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Edit thumbnail | Premium Template Library</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0a08;color:#f3ead7;font-family:system-ui,sans-serif;font-size:14px}
+header{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:20px 4vw;border-bottom:1px solid #2a2114}
+header a{color:#d7b56d;text-decoration:none}
+header a:hover{text-decoration:underline}
+h1{font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:24px;margin:0;color:#f3ead7}
+.name{color:#8f7d55;font-size:13px;margin-left:auto}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;padding:24px 4vw 60px;align-items:start}
+@media (max-width:900px){.wrap{grid-template-columns:1fr}}
+.preview{background:#15120c;border:1px solid #2a2114;padding:12px}
+.scaler{position:relative;width:100%;overflow:hidden;height:405px;background:#111}
+#frame{position:absolute;left:0;top:0;width:1280px;height:720px;border:0;transform-origin:0 0}
+.hint{color:#8f7d55;font-size:12px;line-height:1.6;margin:12px 0 0}
+.panel{background:#15120c;border:1px solid #2a2114;padding:18px;display:flex;flex-direction:column;gap:14px}
+.panel label{display:flex;flex-direction:column;gap:6px;color:#bda77a;font-size:13px}
+.panel input[type=text],.panel select{background:#0b0a08;color:#f3ead7;border:1px solid #6b5426;padding:9px 10px;font-size:14px;border-radius:2px;font-family:inherit;width:100%}
+.panel input[type=color]{width:100%;height:40px;background:#0b0a08;border:1px solid #6b5426;padding:3px;cursor:pointer}
+.panel input[type=range]{width:100%;accent-color:#c9a24a}
+.panel input[type=file]{color:#bda77a;font-size:13px}
+.panel hr{border:0;border-top:1px solid #2a2114;margin:4px 0}
+button{background:#c9a24a;color:#0b0a08;border:0;padding:12px 14px;font-size:14px;cursor:pointer;border-radius:2px;font-family:inherit;font-weight:600}
+button.ghost{background:transparent;color:#d7b56d;border:1px solid #6b5426;font-weight:400}
+.msg{color:#bda77a;font-size:13px;line-height:1.5;min-height:20px;margin:0}
+</style>
+</head>
+<body>
+<header>
+  <a href="index.html">&larr; Back to library</a>
+  <h1>Edit thumbnail</h1>
+  <span class="name" id="tname"></span>
+</header>
+<div class="wrap">
+  <div>
+    <div class="preview"><div class="scaler" id="scaler"><iframe id="frame" title="Thumbnail preview" scrolling="no"></iframe></div></div>
+    <p class="hint">Drag the picture to move it. Use the picture size bar to make it bigger or smaller. The download is 1280 x 720 px, the YouTube thumbnail size.</p>
+  </div>
+  <aside class="panel">
+    <label>Title <input type="text" id="fTitle" maxlength="120"></label>
+    <label>Subtitle <input type="text" id="fSub" maxlength="160"></label>
+    <label>Accent colour <input type="color" id="fCol" value="#c9a24a"></label>
+    <label>Font
+      <select id="fFont">
+        <option value="">Template font (keep)</option>
+        <option value="Georgia, 'Times New Roman', serif">Serif (Georgia)</option>
+        <option value="Arial, Helvetica, sans-serif">Sans (Arial)</option>
+        <option value="'Trebuchet MS', Verdana, sans-serif">Clean (Trebuchet)</option>
+        <option value="'Courier New', Courier, monospace">Mono (Courier)</option>
+      </select>
+    </label>
+    <hr>
+    <label>Add picture <input type="file" id="fFile" accept="image/*"></label>
+    <label>Picture size <input type="range" id="fSize" min="5" max="100" value="35"></label>
+    <button type="button" class="ghost" id="fDel">Remove picture</button>
+    <hr>
+    <button type="button" id="fDl">Download PNG</button>
+    <p class="msg" id="msg" aria-live="polite"></p>
+  </aside>
+</div>
+<script>
+(function(){
+  var W = 1280, H = 720;
+  var RE = /^[a-z0-9-]+\/[a-z0-9-]+\.html$/;
+  var f = new URLSearchParams(location.search).get('f') || '';
+  function $(id){ return document.getElementById(id); }
+  var scaler = $('scaler'), frame = $('frame'), msg = $('msg');
+  var fTitle = $('fTitle'), fSub = $('fSub'), fCol = $('fCol'), fFont = $('fFont');
+  var fFile = $('fFile'), fSize = $('fSize'), fDel = $('fDel'), fDl = $('fDl');
+  var doc = null, stage = null, pic = null, ready = false;
+
+  function say(t){ msg.textContent = t; }
+  function fit(){
+    var s = scaler.clientWidth / W;
+    frame.style.transform = 'scale(' + s + ')';
+    scaler.style.height = (H * s) + 'px';
+  }
+  window.addEventListener('resize', fit);
+  fit();
+
+  if (!RE.test(f)) {
+    say('This template was not found. Go back to the library and pick one.');
+    fDl.disabled = true;
+    return;
+  }
+
+  $('tname').textContent = f.split('/').pop().replace(/\.html$/, '').replace(/-/g, ' ');
+  frame.src = f;
+
+  frame.addEventListener('load', function(){
+    try { doc = frame.contentDocument; stage = doc ? doc.querySelector('.stage') : null; } catch (e) { stage = null; }
+    if (!stage) {
+      say('This template could not be opened. Go back to the library and pick another.');
+      fDl.disabled = true;
+      return;
+    }
+    var t = doc.querySelector('[data-slot="title"]'), s = doc.querySelector('[data-slot="subtitle"]');
+    fTitle.value = t ? t.textContent.trim() : '';
+    fSub.value = s ? s.textContent.trim() : '';
+    var cv = doc.defaultView.getComputedStyle(doc.documentElement).getPropertyValue('--acc').trim();
+    var cx = document.createElement('canvas').getContext('2d');
+    cx.fillStyle = '#c9a24a';
+    cx.fillStyle = cv || '#c9a24a';
+    if (/^#[0-9a-f]{6}$/i.test(cx.fillStyle)) fCol.value = cx.fillStyle;
+    ready = true;
+    say('Change the text, colour or font, then add a picture if you want one.');
+  });
+
+  function setSlots(sel, value){
+    if (!doc) return;
+    doc.querySelectorAll(sel).forEach(function(e){ e.textContent = value; });
+  }
+  fTitle.addEventListener('input', function(){ if (ready) setSlots('[data-slot="title"]', fTitle.value); });
+  fSub.addEventListener('input', function(){ if (ready) setSlots('[data-slot="subtitle"]', fSub.value); });
+  fCol.addEventListener('input', function(){ if (ready) doc.documentElement.style.setProperty('--acc', fCol.value); });
+  fFont.addEventListener('change', function(){
+    if (!ready) return;
+    if (fFont.value) doc.documentElement.style.setProperty('--font', fFont.value);
+    else doc.documentElement.style.removeProperty('--font');
+  });
+
+  function removePicture(){
+    if (pic) { pic.remove(); pic = null; }
+  }
+  function centre(){
+    if (!pic) return;
+    var w = pic.offsetWidth, h = pic.offsetHeight;
+    pic.style.left = Math.max(0, (W - w) / 2) + 'px';
+    pic.style.top = Math.max(0, (H - h) / 2) + 'px';
+  }
+  function bindDrag(im){
+    var on = false, sx = 0, sy = 0, ox = 0, oy = 0;
+    im.addEventListener('pointerdown', function(e){
+      on = true;
+      sx = e.clientX; sy = e.clientY;
+      ox = parseFloat(im.style.left) || 0;
+      oy = parseFloat(im.style.top) || 0;
+      try { im.setPointerCapture(e.pointerId); } catch (err) {}
+      e.preventDefault();
+    });
+    im.addEventListener('pointermove', function(e){
+      if (!on) return;
+      var w = im.offsetWidth, h = im.offsetHeight;
+      var x = Math.min(Math.max(ox + e.clientX - sx, 0), W - w);
+      var y = Math.min(Math.max(oy + e.clientY - sy, 0), H - h);
+      im.style.left = x + 'px';
+      im.style.top = y + 'px';
+    });
+    var end = function(){ on = false; };
+    im.addEventListener('pointerup', end);
+    im.addEventListener('pointercancel', end);
+  }
+  function placePicture(src){
+    removePicture();
+    var im = doc.createElement('img');
+    im.className = 'pt-pic';
+    im.alt = '';
+    im.draggable = false;
+    im.setAttribute('style', 'position:absolute;z-index:2;cursor:move;touch-action:none;user-select:none;-webkit-user-drag:none;outline:2px dashed rgba(201,162,74,.9);');
+    im.addEventListener('load', centre);
+    im.src = src;
+    im.style.width = (fSize.value / 100 * W) + 'px';
+    stage.appendChild(im);
+    pic = im;
+    bindDrag(im);
+  }
+
+  fFile.addEventListener('change', function(){
+    var file = fFile.files && fFile.files[0];
+    if (!file || !ready) return;
+    if (!/^image\//.test(file.type)) {
+      say('That file is not a picture. Please pick a JPG or PNG.');
+      fFile.value = '';
+      return;
+    }
+    say('Adding picture...');
+    var url = URL.createObjectURL(file);
+    var im = new Image();
+    im.onload = function(){
+      var s = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight));
+      var c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(im.naturalWidth * s));
+      c.height = Math.max(1, Math.round(im.naturalHeight * s));
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      var data = file.type === 'image/png' ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', 0.92);
+      URL.revokeObjectURL(url);
+      fFile.value = '';
+      placePicture(data);
+      say('Picture added. Drag it to place it.');
+    };
+    im.onerror = function(){
+      URL.revokeObjectURL(url);
+      fFile.value = '';
+      say('That picture could not be opened. Please try a JPG or PNG.');
+    };
+    im.src = url;
+  });
+
+  fSize.addEventListener('input', function(){
+    if (!pic) return;
+    pic.style.width = (fSize.value / 100 * W) + 'px';
+    var x = parseFloat(pic.style.left) || 0, y = parseFloat(pic.style.top) || 0;
+    pic.style.left = Math.max(0, Math.min(x, W - pic.offsetWidth)) + 'px';
+    pic.style.top = Math.max(0, Math.min(y, H - pic.offsetHeight)) + 'px';
+  });
+
+  fDel.addEventListener('click', function(){
+    removePicture();
+    fFile.value = '';
+    say('Picture removed.');
+  });
+
+  function fail(){
+    say('Download did not work in this browser. You can take a screenshot of the preview instead.');
+  }
+
+  fDl.addEventListener('click', function(){
+    if (!ready || !stage) return;
+    say('Preparing your PNG...');
+    var clone = stage.cloneNode(true);
+    clone.querySelectorAll('.pt-pic').forEach(function(n){
+      n.classList.remove('pt-pic');
+      n.style.outline = 'none';
+    });
+    var css = '';
+    doc.querySelectorAll('style').forEach(function(s){ css += s.textContent + '\n'; });
+    css = css.replace(/:root/g, '.pt-export');
+    var wrap = document.createElement('div');
+    wrap.className = 'pt-export';
+    wrap.style.cssText = 'width:1280px;height:720px;position:relative;overflow:hidden;' + doc.documentElement.style.cssText;
+    var st = document.createElement('style');
+    st.textContent = css;
+    wrap.appendChild(st);
+    wrap.appendChild(clone);
+    var xml = new XMLSerializer().serializeToString(wrap);
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">' +
+      '<foreignObject x="0" y="0" width="1280" height="720">' + xml + '</foreignObject></svg>';
+    var im = new Image();
+    im.onload = function(){
+      try {
+        var c = document.createElement('canvas');
+        c.width = W; c.height = H;
+        c.getContext('2d').drawImage(im, 0, 0, W, H);
+        c.toBlob(function(blob){
+          if (!blob) { fail(); return; }
+          var u = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = u;
+          a.download = 'thumbnail-' + f.split('/').pop().replace(/\.html$/, '') + '.png';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function(){ URL.revokeObjectURL(u); }, 3000);
+          say('Done. Your PNG is downloading.');
+        }, 'image/png');
+      } catch (err) { fail(); }
+    };
+    im.onerror = fail;
+    im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  });
+})();
+</script>
+</body>
+</html>
