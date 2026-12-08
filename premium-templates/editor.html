@@ -15,7 +15,7 @@ h1{font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:24px;ma
 .wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;padding:24px 4vw 60px;align-items:start}
 @media (max-width:900px){.wrap{grid-template-columns:1fr}}
 .preview{background:#15120c;border:1px solid #2a2114;padding:12px}
-.scaler{position:relative;width:100%;overflow:hidden;height:405px;background:#111}
+.scaler{position:relative;width:100%;margin:0 auto;overflow:hidden;height:405px;background:#111}
 #frame{position:absolute;left:0;top:0;width:1280px;height:720px;border:0;transform-origin:0 0}
 .hint{color:#8f7d55;font-size:12px;line-height:1.6;margin:12px 0 0}
 .panel{background:#15120c;border:1px solid #2a2114;padding:18px;display:flex;flex-direction:column;gap:14px}
@@ -39,9 +39,15 @@ button.ghost{background:transparent;color:#d7b56d;border:1px solid #6b5426;font-
 <div class="wrap">
   <div>
     <div class="preview"><div class="scaler" id="scaler"><iframe id="frame" title="Thumbnail preview" scrolling="no"></iframe></div></div>
-    <p class="hint">Drag the picture to move it. Use the picture size bar to make it bigger or smaller. The download is 1280 x 720 px, the YouTube thumbnail size.</p>
+    <p class="hint">Pick the size in the panel: 1280 x 720 for a YouTube thumbnail, or 1080 x 1920 for a Shorts cover. Drag the picture to move it. Use the picture size bar to make it bigger or smaller. A template that does not match the size is fitted with bands around it, so no text is cut off.</p>
   </div>
   <aside class="panel">
+    <label>Size
+      <select id="fShape">
+        <option value="16x9">YouTube thumbnail, 1280 x 720 (16:9)</option>
+        <option value="9x16">Shorts cover, 1080 x 1920 (9:16)</option>
+      </select>
+    </label>
     <label>Title <input type="text" id="fTitle" maxlength="120"></label>
     <label>Subtitle <input type="text" id="fSub" maxlength="160"></label>
     <label>Accent colour <input type="color" id="fCol" value="#c9a24a"></label>
@@ -65,23 +71,49 @@ button.ghost{background:transparent;color:#d7b56d;border:1px solid #6b5426;font-
 </div>
 <script>
 (function(){
-  var W = 1280, H = 720;
+  var SIZES = { '16x9': [1280, 720], '9x16': [1080, 1920] };
+  var PREVIEW_MAX_H = 640;
   var RE = /^[a-z0-9-]+\/[a-z0-9-]+\.html$/;
   var f = new URLSearchParams(location.search).get('f') || '';
   function $(id){ return document.getElementById(id); }
   var scaler = $('scaler'), frame = $('frame'), msg = $('msg');
-  var fTitle = $('fTitle'), fSub = $('fSub'), fCol = $('fCol'), fFont = $('fFont');
+  var fTitle = $('fTitle'), fSub = $('fSub'), fCol = $('fCol'), fFont = $('fFont'), fShape = $('fShape');
   var fFile = $('fFile'), fSize = $('fSize'), fDel = $('fDel'), fDl = $('fDl');
   var doc = null, stage = null, pic = null, ready = false;
+  var CW = 1280, CH = 720;
+  var SW = 1280, SH = 720;
+  var bg = '#111';
 
   function say(t){ msg.textContent = t; }
-  function fit(){
-    var s = scaler.clientWidth / W;
-    frame.style.transform = 'scale(' + s + ')';
-    scaler.style.height = (H * s) + 'px';
+
+  function layout(){
+    scaler.style.width = '100%';
+    var ps = Math.min(scaler.clientWidth / CW, PREVIEW_MAX_H / CH);
+    scaler.style.width = Math.round(CW * ps) + 'px';
+    scaler.style.height = Math.round(CH * ps) + 'px';
+    scaler.style.background = bg;
+    var k = Math.min(CW / SW, CH / SH);
+    var ox = (CW - SW * k) / 2 * ps, oy = (CH - SH * k) / 2 * ps;
+    frame.style.width = SW + 'px';
+    frame.style.height = SH + 'px';
+    frame.style.transform = 'translate(' + ox + 'px,' + oy + 'px) scale(' + (k * ps) + ')';
   }
-  window.addEventListener('resize', fit);
-  fit();
+  window.addEventListener('resize', layout);
+
+  function setShape(v){
+    if (!SIZES[v]) v = '16x9';
+    fShape.value = v;
+    CW = SIZES[v][0]; CH = SIZES[v][1];
+    layout();
+    if (!ready) return;
+    var wide = SW > SH, canvasWide = CW > CH;
+    if (wide && !canvasWide) say('This template is wide, so it is fitted with bands at the top and bottom. A vertical template fills a Shorts cover.');
+    else if (!wide && canvasWide) say('This template is tall, so it is fitted with bands at the sides.');
+    else say('Size set to ' + CW + ' x ' + CH + ' px.');
+  }
+  fShape.addEventListener('change', function(){ setShape(fShape.value); });
+
+  layout();
 
   if (!RE.test(f)) {
     say('This template was not found. Go back to the library and pick one.');
@@ -99,6 +131,10 @@ button.ghost{background:transparent;color:#d7b56d;border:1px solid #6b5426;font-
       fDl.disabled = true;
       return;
     }
+    SW = stage.offsetWidth || 1280;
+    SH = stage.offsetHeight || 720;
+    var sb = doc.defaultView.getComputedStyle(stage).backgroundColor;
+    bg = sb && sb !== 'rgba(0, 0, 0, 0)' ? sb : '#000';
     var t = doc.querySelector('[data-slot="title"]'), s = doc.querySelector('[data-slot="subtitle"]');
     fTitle.value = t ? t.textContent.trim() : '';
     fSub.value = s ? s.textContent.trim() : '';
@@ -108,6 +144,7 @@ button.ghost{background:transparent;color:#d7b56d;border:1px solid #6b5426;font-
     cx.fillStyle = cv || '#c9a24a';
     if (/^#[0-9a-f]{6}$/i.test(cx.fillStyle)) fCol.value = cx.fillStyle;
     ready = true;
+    setShape(SH > SW ? '9x16' : '16x9');
     say('Change the text, colour or font, then add a picture if you want one.');
   });
 
@@ -130,8 +167,8 @@ button.ghost{background:transparent;color:#d7b56d;border:1px solid #6b5426;font-
   function centre(){
     if (!pic) return;
     var w = pic.offsetWidth, h = pic.offsetHeight;
-    pic.style.left = Math.max(0, (W - w) / 2) + 'px';
-    pic.style.top = Math.max(0, (H - h) / 2) + 'px';
+    pic.style.left = Math.max(0, (SW - w) / 2) + 'px';
+    pic.style.top = Math.max(0, (SH - h) / 2) + 'px';
   }
   function bindDrag(im){
     var on = false, sx = 0, sy = 0, ox = 0, oy = 0;
@@ -146,8 +183,8 @@ button.ghost{background:transparent;color:#d7b56d;border:1px solid #6b5426;font-
     im.addEventListener('pointermove', function(e){
       if (!on) return;
       var w = im.offsetWidth, h = im.offsetHeight;
-      var x = Math.min(Math.max(ox + e.clientX - sx, 0), W - w);
-      var y = Math.min(Math.max(oy + e.clientY - sy, 0), H - h);
+      var x = Math.min(Math.max(ox + e.clientX - sx, 0), SW - w);
+      var y = Math.min(Math.max(oy + e.clientY - sy, 0), SH - h);
       im.style.left = x + 'px';
       im.style.top = y + 'px';
     });
@@ -164,7 +201,7 @@ button.ghost{background:transparent;color:#d7b56d;border:1px solid #6b5426;font-
     im.setAttribute('style', 'position:absolute;z-index:2;cursor:move;touch-action:none;user-select:none;-webkit-user-drag:none;outline:2px dashed rgba(201,162,74,.9);');
     im.addEventListener('load', centre);
     im.src = src;
-    im.style.width = (fSize.value / 100 * W) + 'px';
+    im.style.width = (fSize.value / 100 * SW) + 'px';
     stage.appendChild(im);
     pic = im;
     bindDrag(im);
@@ -203,10 +240,10 @@ button.ghost{background:transparent;color:#d7b56d;border:1px solid #6b5426;font-
 
   fSize.addEventListener('input', function(){
     if (!pic) return;
-    pic.style.width = (fSize.value / 100 * W) + 'px';
+    pic.style.width = (fSize.value / 100 * SW) + 'px';
     var x = parseFloat(pic.style.left) || 0, y = parseFloat(pic.style.top) || 0;
-    pic.style.left = Math.max(0, Math.min(x, W - pic.offsetWidth)) + 'px';
-    pic.style.top = Math.max(0, Math.min(y, H - pic.offsetHeight)) + 'px';
+    pic.style.left = Math.max(0, Math.min(x, SW - pic.offsetWidth)) + 'px';
+    pic.style.top = Math.max(0, Math.min(y, SH - pic.offsetHeight)) + 'px';
   });
 
   fDel.addEventListener('click', function(){
@@ -230,28 +267,33 @@ button.ghost{background:transparent;color:#d7b56d;border:1px solid #6b5426;font-
     var css = '';
     doc.querySelectorAll('style').forEach(function(s){ css += s.textContent + '\n'; });
     css = css.replace(/:root/g, '.pt-export');
+    var k = Math.min(CW / SW, CH / SH);
+    var ox = (CW - SW * k) / 2, oy = (CH - SH * k) / 2;
+    var inner = document.createElement('div');
+    inner.style.cssText = 'position:absolute;left:0;top:0;width:' + SW + 'px;height:' + SH + 'px;transform-origin:0 0;transform:translate(' + ox + 'px,' + oy + 'px) scale(' + k + ');';
+    inner.appendChild(clone);
     var wrap = document.createElement('div');
     wrap.className = 'pt-export';
-    wrap.style.cssText = 'width:1280px;height:720px;position:relative;overflow:hidden;' + doc.documentElement.style.cssText;
+    wrap.style.cssText = 'width:' + CW + 'px;height:' + CH + 'px;position:relative;overflow:hidden;background:' + bg + ';' + doc.documentElement.style.cssText;
     var st = document.createElement('style');
     st.textContent = css;
     wrap.appendChild(st);
-    wrap.appendChild(clone);
+    wrap.appendChild(inner);
     var xml = new XMLSerializer().serializeToString(wrap);
-    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">' +
-      '<foreignObject x="0" y="0" width="1280" height="720">' + xml + '</foreignObject></svg>';
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + CW + '" height="' + CH + '" viewBox="0 0 ' + CW + ' ' + CH + '">' +
+      '<foreignObject x="0" y="0" width="' + CW + '" height="' + CH + '">' + xml + '</foreignObject></svg>';
     var im = new Image();
     im.onload = function(){
       try {
         var c = document.createElement('canvas');
-        c.width = W; c.height = H;
-        c.getContext('2d').drawImage(im, 0, 0, W, H);
+        c.width = CW; c.height = CH;
+        c.getContext('2d').drawImage(im, 0, 0, CW, CH);
         c.toBlob(function(blob){
           if (!blob) { fail(); return; }
           var u = URL.createObjectURL(blob);
           var a = document.createElement('a');
           a.href = u;
-          a.download = 'thumbnail-' + f.split('/').pop().replace(/\.html$/, '') + '.png';
+          a.download = 'thumbnail-' + f.split('/').pop().replace(/\.html$/, '') + '-' + CW + 'x' + CH + '.png';
           document.body.appendChild(a);
           a.click();
           a.remove();
